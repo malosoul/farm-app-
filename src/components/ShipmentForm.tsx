@@ -14,7 +14,7 @@ export function ShipmentForm({ id, date, onClose }: { id?: string; date?: string
   const pesticides = useItems("pesticide");
   const crops = useNames("crop");
   const locations = useNames("location");
-  const { toast } = useFeedback();
+  const { toast, confirm } = useFeedback();
   const removeUndo = useRemoveWithUndo();
 
   const [form, setForm] = useState<Shipment>(() => {
@@ -39,9 +39,19 @@ export function ShipmentForm({ id, date, onClose }: { id?: string; date?: string
   const unitPrice = num(form.amount) > 0 && num(form.price) > 0 ? num(form.price) / num(form.amount) : 0;
 
   const errs = { crop: !form.crop, channel: !form.channel, amount: !num(form.amount) };
-  const save = () => {
+  const save = async () => {
     setTried(true);
     if (errs.crop || errs.channel || errs.amount) return;
+    if (blocks.length) {
+      const ok = await confirm({
+        title: "このまま記録しますか？",
+        message: `収穫前日数が足りません（${blocks.map((b) => `${b.pesticideName}：${fmtDate(b.okDate)}から`).join("、")}）`,
+        ok: "それでも記録する",
+        cancel: "やめる",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     store.put("shipment", form, id);
     toast(id ? "出荷記録を更新しました" : "出荷を記録しました");
     onClose();
@@ -66,7 +76,7 @@ export function ShipmentForm({ id, date, onClose }: { id?: string; date?: string
               <Icon name="trash" />
             </button>
           )}
-          <button className="btn primary lg" onClick={save}>
+          <button className="btn primary lg" onClick={() => void save()}>
             <Icon name="check" stroke={2.6} />
             {id ? "更新する" : "記録する"}
           </button>

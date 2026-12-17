@@ -33,7 +33,17 @@ export function Sheet({
             <Icon name="close" size={26} />
           </button>
         </div>
-        <div className="sheet-body">{children}</div>
+        <div
+          className="sheet-body"
+          onFocus={(e) => {
+            const t = e.target as HTMLElement;
+            if (!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+            // キーボードが出たあと、入力欄が保存ボタンの帯に隠れないように動かす
+            setTimeout(() => t.scrollIntoView({ block: "center", behavior: "smooth" }), 320);
+          }}
+        >
+          {children}
+        </div>
         {footer && <div className="sheet-foot">{footer}</div>}
       </div>
     </div>

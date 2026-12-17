@@ -23,7 +23,7 @@
 - `pesticideUsage(diaries, pesticideId, year?, maxUses?)` → 同上（低レベル版）
 - `Route` と `Alert` 型は domain.ts から export
 - `isApplicable(pesticide, crop)` → `boolean | null`（適用作物未登録なら null）
-- `rotationWarning(diaries, pesticides, pesticideId, excludeId?)` → `boolean`（直前の防除と FRAC/IRAC が同じ。編集中の日誌の id を excludeId に渡す）
+- `rotationWarning(diaries, pesticides, pesticideId, ctx?)` → `boolean`。`ctx = { excludeId?, date?, crop?, location? }`：その日付以前の、同じ作物・場所の直前の防除と比べる（日誌フォームでは全部渡す。資材一覧では省略＝今日時点で全体の直前と比較）
 - `npkTotal(uses: FertilizerUse[], fertilizers)` → `{ N: number; P: number; K: number }`（kg）
 - `preharvestBlocks(diaries, pesticides, crop, location, date)` → `{ pesticideName: string; sprayDate: string; okDate: string }[]`
   （その作物・場所で、収穫前日数を満たしていない防除の一覧。出荷・収穫の入力時に警告表示）

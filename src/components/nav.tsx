@@ -30,8 +30,19 @@ function onPop(e: PopStateEvent) {
 export function initHistory(setRoute: (r: Route) => void) {
   setter = setRoute;
   history.replaceState({ route: current }, "");
+  const onKey = (e: KeyboardEvent) => {
+    // PC：Esc でシート・ダイアログを閉じる（「戻る」と同じ扱い）
+    if (e.key === "Escape" && overlays.length) {
+      e.preventDefault();
+      history.back();
+    }
+  };
   window.addEventListener("popstate", onPop);
-  return () => window.removeEventListener("popstate", onPop);
+  window.addEventListener("keydown", onKey);
+  return () => {
+    window.removeEventListener("popstate", onPop);
+    window.removeEventListener("keydown", onKey);
+  };
 }
 
 export function navigate(r: Route) {

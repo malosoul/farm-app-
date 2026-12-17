@@ -17,7 +17,7 @@ export function DiaryForm({ id, date, onClose }: { id?: string; date?: string; o
   const fertilizers = useItems("fertilizer");
   const crops = useNames("crop");
   const locations = useNames("location");
-  const { toast } = useFeedback();
+  const { toast, confirm } = useFeedback();
   const removeUndo = useRemoveWithUndo();
 
   const [form, setForm] = useState<Diary>(() => {
@@ -43,17 +43,31 @@ export function DiaryForm({ id, date, onClose }: { id?: string; date?: string; o
 
   const pest = pesticides.find((p) => p.id === form.pesticideId);
   const applicable = isSpray && pest ? isApplicable(pest, form.crop) : null;
-  const usage = isSpray && form.pesticideId ? pesticideUsageOf(others, pesticides, form.pesticideId, Number(form.date.slice(0, 4)) || undefined) : null;
-  const rotation = isSpray && form.pesticideId ? rotationWarning(diaries, pesticides, form.pesticideId, id) : false;
+  const thisYear = new Date().getFullYear();
+  const formYear = Number(form.date.slice(0, 4)) || thisYear;
+  const yearLabel = formYear === thisYear ? "今年" : `${formYear}年`;
+  const usage = isSpray && form.pesticideId ? pesticideUsageOf(others, pesticides, form.pesticideId, formYear) : null;
+  const overLimit = !!usage && usage.remaining !== null && usage.remaining <= 0;
+  const rotation =
+    isSpray && form.pesticideId
+      ? rotationWarning(diaries, pesticides, form.pesticideId, { excludeId: id, date: form.date, crop: form.crop, location: form.location })
+      : false;
   const blocks = isHarvest ? preharvestBlocks(others, pesticides, form.crop, form.location, form.date) : [];
   const npk = isFert && form.fertilizers.length ? npkTotal(form.fertilizers, fertilizers) : null;
 
   const cropOpts = form.crop && !crops.includes(form.crop) ? [...crops, form.crop] : crops;
   const locOpts = form.location && !locations.includes(form.location) ? [...locations, form.location] : locations;
 
-  const save = () => {
+  const save = async () => {
     setTried(true);
     if (!form.crop || !form.workType) return;
+    const problems: string[] = [];
+    if (isHarvest && blocks.length) problems.push(`収穫前日数が足りません（${blocks.map((b) => `${b.pesticideName}：${fmtDate(b.okDate)}から`).join("、")}）`);
+    if (isSpray && overLimit && usage) problems.push(`${pest?.name ?? "この農薬"}は${yearLabel}の使用回数の上限（${usage.max}回）を超えます`);
+    if (problems.length) {
+      const ok = await confirm({ title: "このまま記録しますか？", message: problems.join("\n"), ok: "それでも記録する", cancel: "やめる", danger: true });
+      if (!ok) return;
+    }
     const data: Diary = {
       ...form,
       pesticideId: isSpray ? form.pesticideId : "",
@@ -89,7 +103,7 @@ export function DiaryForm({ id, date, onClose }: { id?: string; date?: string; o
               <Icon name="trash" />
             </button>
           )}
-          <button className="btn primary lg" onClick={save}>
+          <button className="btn primary lg" onClick={() => void save()}>
             <Icon name="check" stroke={2.6} />
             {id ? "更新する" : "記録する"}
           </button>
@@ -100,7 +114,17 @@ export function DiaryForm({ id, date, onClose }: { id?: string; date?: string; o
         <button
           className="btn block"
           style={{ marginBottom: "var(--sp-5)", justifyContent: "flex-start" }}
-          onClick={() => setForm((f) => ({ ...f, crop: last.crop, location: last.location, workType: last.workType }))}
+          onClick={() =>
+            setForm((f) => ({
+              ...f,
+              crop: last.crop,
+              location: last.location,
+              workType: last.workType,
+              ...(last.workType === "防除"
+                ? { pesticideId: last.pesticideId, pest: last.pest, dilution: last.dilution, sprayAmount: last.sprayAmount }
+                : {}),
+            }))
+          }
         >
           <Icon name="repeat" />
           <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -169,8 +193,8 @@ export function DiaryForm({ id, date, onClose }: { id?: string; date?: string; o
               {usage && usage.max !== null && usage.remaining !== null && (
                 <Notice
                   level={usage.remaining <= 0 ? "danger" : usage.remaining <= 1 ? "warn" : "ok"}
-                  title={usage.remaining <= 0 ? "今年の使用回数の上限に達しています" : `今年はあと${usage.remaining}回使えます`}
-                  detail={`${usage.used}/${usage.max}回使用済み（この記録を除く）`}
+                  title={usage.remaining <= 0 ? `${yearLabel}の使用回数の上限に達しています` : `${yearLabel}はあと${usage.remaining}回使えます`}
+                  detail={`${yearLabel} ${usage.used}/${usage.max}回使用済み（この記録を除く）`}
                 />
               )}
               {rotation && <Notice level="warn" title="前回の防除と同じ系統の農薬です" detail="同じ FRAC / IRAC コードが続くと効きにくくなります。ローテーションを検討してください" />}

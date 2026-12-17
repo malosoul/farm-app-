@@ -7,6 +7,7 @@ import { store, useItems, useNames } from "../lib/store";
 import type { Fertilizer, Material, Pesticide } from "../lib/types";
 import { useFeedback, useRemoveWithUndo } from "../components/feedback";
 import { Icon } from "../components/Icon";
+import { aiReason } from "../components/aiReason";
 import { Sheet } from "../components/Sheet";
 import { Chips, Empty, Fab, Field, MultiChips, NumInput, Seg, TextInput, TopBar } from "../components/ui";
 
@@ -235,7 +236,11 @@ function PesticideForm({ id, onClose }: { id?: string; onClose: () => void }) {
           {busy ? <span className="spinner" style={{ width: 20, height: 20 }} /> : <Icon name="spark" />}
           {busy ? "AIが調べています…" : "AIで自動入力"}
         </button>
-        {!canAi && <div className="xs text2" style={{ marginTop: 4 }}>クラウドにログインすると使えます（メニュー → 設定）</div>}
+        {!canAi && (
+          <div className="xs text2" style={{ marginTop: 4 }}>
+            AI自動入力はクラウドにログインすると使えます。{aiReason(cloud)}
+          </div>
+        )}
         {aiErr && <div className="err">{aiErr}</div>}
       </Field>
       <div className="grid2">

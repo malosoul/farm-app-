@@ -3,6 +3,7 @@
 
 import { getCloud, supabase } from "./cloud";
 import { store } from "./store";
+import { addDays, today } from "./constants";
 import type { Pesticide } from "./types";
 
 export interface Stage { sowing: string; transplant: string; harvest: string; notes: string }
@@ -40,7 +41,7 @@ export const askPesticideInfo = (name: string) => call<Partial<Pesticide>>({ tas
 
 /** 直近60日の日誌・出荷の要約を送ってアドバイスをもらう */
 export function askDiaryAdvice() {
-  const since = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
+  const since = addDays(today(), -60);
   const pest = new Map(store.list("pesticide").map((p) => [p.id, p.name]));
   const diary = store
     .list("diary")
@@ -55,5 +56,5 @@ export function askDiaryAdvice() {
     .slice(-60)
     .map((s) => [s.date, s.crop, s.channel, `${s.amount}${s.unit}`, s.price && `${s.price}円`].filter(Boolean).join(" "));
   if (diary.length === 0 && shipment.length === 0) return Promise.reject(new Error("最近60日の記録がありません。日誌をつけるとアドバイスできます"));
-  return call<{ summary: string; advice: string[] }>({ task: "advice", diary, shipment, today: new Date().toISOString().slice(0, 10) });
+  return call<{ summary: string; advice: string[] }>({ task: "advice", diary, shipment, today: today() });
 }

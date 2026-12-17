@@ -65,7 +65,10 @@ export function ShipmentCard({ s, onClick, showDate }: { s: Item<"shipment">; on
     <button className="card rec" onClick={onClick}>
       <span className="rec-bar soil" />
       <div className="rec-body">
-        <div className="rec-title">{s.crop}</div>
+        <div className="rec-titlerow">
+          <span className="rec-title">{s.crop}</span>
+          <span className="rec-price num">{s.price ? fmtYen(num(s.price)) : "—"}</span>
+        </div>
         <div className="rec-sub">
           {s.channel}・
           <span className="num">
@@ -85,11 +88,6 @@ export function ShipmentCard({ s, onClick, showDate }: { s: Item<"shipment">; on
           </div>
         )}
         {s.memo && <div className="rec-memo">{s.memo}</div>}
-      </div>
-      <div className="rec-side">
-        <div className="bold num" style={{ fontSize: "var(--fs-lg)" }}>
-          {s.price ? fmtYen(num(s.price)) : "—"}
-        </div>
       </div>
     </button>
   );

@@ -5,6 +5,7 @@ import { useNames } from "../lib/store";
 import { Icon } from "../components/Icon";
 import { useApp } from "../components/nav";
 import { Notice, Seg, TopBar } from "../components/ui";
+import { aiReason } from "../components/aiReason";
 
 const HIST_KEY = "farm2.ui.aiHistory";
 const readHist = (): PlantingAdvice[] => {
@@ -30,13 +31,7 @@ export function AiPage() {
             <Notice
               level="info"
               title="AI相談はクラウドにログインすると使えます"
-              detail={
-                !cloud.configured
-                  ? "このアプリはまだクラウドにつながっていません。管理している人に設定を頼んでください。"
-                  : !cloud.user
-                    ? "メニュー → 設定 から、メールアドレスでログインしてください。"
-                    : "設定で農場を作るか、招待コードで農場に参加してください。"
-              }
+              detail={aiReason(cloud)}
             >
               {cloud.configured && (
                 <button className="btn sm" style={{ marginTop: 8 }} onClick={() => navigate("settings")}>

@@ -98,9 +98,28 @@ export function convertLegacy(get: (key: string) => unknown): Rec[] {
   return out;
 }
 
+/**
+ * 端末保存のとき、作物・場所リストが一度も作られていなければ（データを消した場合など）初期リストを入れる。
+ * 利用者が自分で全部削除した場合は、削除の記録が残るので入れ直さない。
+ */
+export function ensureDefaultLists() {
+  if (store.scope !== "local") return;
+  const all = store.allRecords();
+  const now = new Date().toISOString();
+  const add: Rec[] = [];
+  if (!all.some((r) => r.kind === "crop"))
+    DEFAULT_CROPS.forEach((name, order) => add.push({ id: newId(), kind: "crop", data: { name, order }, updatedAt: now, deleted: false }));
+  if (!all.some((r) => r.kind === "location"))
+    DEFAULT_LOCATIONS.forEach((name, order) => add.push({ id: newId(), kind: "location", data: { name, order }, updatedAt: now, deleted: false }));
+  if (add.length) store.importRecords(add);
+}
+
 /** 起動時に呼ぶ。初回だけ旧データ（なければ初期の作物・場所リスト）を入れる */
 export function migrateLegacy(): number {
-  if (localStorage.getItem(DONE_KEY)) return 0;
+  if (localStorage.getItem(DONE_KEY)) {
+    ensureDefaultLists();
+    return 0;
+  }
   // すでにこの端末に新形式の端末データがあれば何もしない
   if (Store.readScope("local").length > 0) {
     localStorage.setItem(DONE_KEY, new Date().toISOString());

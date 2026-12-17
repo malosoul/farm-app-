@@ -47,15 +47,33 @@ export function isApplicable(pesticide: P | undefined, crop: string): boolean | 
   return list.includes(norm(crop));
 }
 
+export interface RotationContext {
+  /** 編集中の日誌の id（比較対象から外す） */
+  excludeId?: string;
+  /** この日付「以前」の防除と比べる（省略時は今日） */
+  date?: string;
+  /** 指定すると、同じ作物の防除とだけ比べる */
+  crop?: string;
+  /** 指定すると、同じ場所（場所未入力の記録も含む）の防除とだけ比べる */
+  location?: string;
+}
+
 /**
  * 直前の防除と同じ系統（FRAC/IRAC）か（同じ農薬の連用も含む）。耐性がつきやすいので注意を出す。
- * 編集中の日誌は excludeId で比較対象から外す。
+ * 4つ目の引数に文字列を渡した場合は excludeId として扱う（互換のため）。
  */
-export function rotationWarning(diaries: D[], pesticides: P[], pesticideId: string, excludeId?: string): boolean {
+export function rotationWarning(diaries: D[], pesticides: P[], pesticideId: string, ctx: RotationContext | string = {}): boolean {
+  const c: RotationContext = typeof ctx === "string" ? { excludeId: ctx } : ctx;
   const target = pesticides.find((p) => p.id === pesticideId);
   if (!target || (!target.fracCode && !target.iracCode)) return false;
+  const until = c.date || today();
   const prev = diaries
-    .filter((d) => d.pesticideId && d.id !== excludeId)
+    .filter((d) =>
+      d.pesticideId &&
+      d.id !== c.excludeId &&
+      d.date <= until &&
+      (!c.crop || d.crop === c.crop) &&
+      (!c.location || !d.location || d.location === c.location))
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!prev) return false;
   const pp = pesticides.find((p) => p.id === prev.pesticideId);

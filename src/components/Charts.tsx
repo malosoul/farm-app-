@@ -3,7 +3,8 @@
 // 数値は最大値だけ直接表示し、ほかはタップで表示。どのグラフも「表で見る」で数値を確認できる。
 import { useState, type ReactNode } from "react";
 
-const niceMax = (v: number) => {
+/** 1・2・2.5・5 × 10^n のきれいな刻み */
+export const niceStep = (v: number) => {
   if (v <= 0) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(v)));
   const n = v / p;
@@ -11,13 +12,22 @@ const niceMax = (v: number) => {
   return step * p;
 };
 
-/** 軸用の短い表記（1万、2.5万、3,000） */
+/** 0 から max までの目盛り（4本前後、きれいな刻み） */
+export const niceTicks = (max: number) => {
+  const step = niceStep(max > 0 ? max / 4 : 1);
+  const top = Math.max(step, Math.ceil(max / step - 1e-9) * step);
+  const out: number[] = [];
+  for (let t = 0; t <= top + step / 2; t += step) out.push(Math.round(t * 1000) / 1000);
+  return out;
+};
+
+const fmtNum = (v: number) => v.toLocaleString("ja-JP", { maximumFractionDigits: 2 });
+/** 軸・ラベル用の短い表記（3.5、3,000、1.25万、1.2億）。小数は丸めない */
 export const compact = (v: number) => {
-  if (v >= 10000) {
-    const m = v / 10000;
-    return `${Number.isInteger(m) ? m : m.toFixed(1)}万`;
-  }
-  return Math.round(v).toLocaleString("ja-JP");
+  const a = Math.abs(v);
+  if (a >= 1e8) return `${fmtNum(v / 1e8)}億`;
+  if (a >= 1e4) return `${fmtNum(v / 1e4)}万`;
+  return fmtNum(v);
 };
 
 /** 上端だけ角丸の棒（下端＝基準線は四角） */
@@ -41,10 +51,10 @@ export function ColumnChart({
   const [sel, setSel] = useState<number | null>(null);
   const W = 340, H = 190, L = 40, R = 6, T = 22, B = 26;
   const pw = W - L - R, ph = H - T - B;
-  const max = niceMax(Math.max(...data.map((d) => d.value), 0));
+  const ticks = niceTicks(Math.max(...data.map((d) => d.value), 0));
+  const max = ticks[ticks.length - 1];
   const band = pw / data.length;
   const bw = Math.min(18, band - 6);
-  const ticks = [0, max / 2, max];
   const peak = data.reduce((bi, d, i) => (d.value > data[bi].value ? i : bi), 0);
   const total = data.reduce((a, d) => a + d.value, 0);
 

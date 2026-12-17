@@ -173,7 +173,10 @@ button.card:active { background: var(--c-surface-2); }
 .rec-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.35; }
 .rec-sub { color: var(--c-text-2); margin-top: 2px; }
 .rec-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
-.rec-memo { color: var(--c-text-2); font-size: var(--fs-sm); margin-top: var(--sp-2); white-space: pre-wrap; }
+.rec-memo { color: var(--c-text-2); font-size: var(--fs-sm); margin-top: var(--sp-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rec-titlerow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--sp-3); }
+.rec-price { font-size: var(--fs-lg); font-weight: 800; white-space: nowrap; margin-left: auto; }
+.rec-title, .rec-sub { overflow-wrap: anywhere; }
 .rec-side { text-align: right; flex-shrink: 0; }
 .rec-chevron { color: var(--c-line-strong); align-self: center; }
 .rec-bar { width: 4px; align-self: stretch; border-radius: 4px; background: var(--c-primary); flex-shrink: 0; }
@@ -344,7 +347,7 @@ input[type="date"].input { padding-right: var(--sp-3); }
   display: inline-flex; align-items: center; gap: 6px;
 }
 .chip[aria-pressed="true"] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
-.chip.sm { min-height: 40px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+.chip.sm { min-height: 44px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--sp-4)); padding: 2px var(--sp-4); }
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chips.scroll .chip { flex-shrink: 0; }
@@ -381,7 +384,7 @@ input[type="date"].input { padding-right: var(--sp-3); }
 .sheet-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-bottom: 1px solid var(--c-line); position: relative; }
 .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--c-line); }
 .sheet-head h2 { flex: 1; font-size: var(--fs-lg); font-weight: 800; padding-top: 6px; }
-.sheet-body { flex: 1; overflow-y: auto; padding: var(--sp-5) var(--sp-5) var(--sp-4); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sheet-body { flex: 1; overflow-y: auto; padding: var(--sp-5) var(--sp-5) var(--sp-8); scroll-padding-bottom: var(--sp-8); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .sheet-foot {
   padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + var(--safe-b));
   border-top: 1px solid var(--c-line); background: var(--c-surface);
@@ -401,7 +404,7 @@ input[type="date"].input { padding-right: var(--sp-3); }
 @media (prefers-reduced-motion: reduce) { .overlay, .sheet, .dialog-wrap, .toast { animation: none !important; } }
 
 /* ---------- トースト ---------- */
-.toasts { position: fixed; left: 0; right: 0; z-index: 80; bottom: calc(var(--nav-h) + var(--safe-b) + 88px); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); pointer-events: none; padding: 0 var(--sp-4); }
+.toasts { position: fixed; left: 0; right: 0; z-index: 80; bottom: calc(var(--nav-h) + var(--safe-b) + var(--sp-2)); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); pointer-events: none; padding: 0 var(--sp-4); }
 .toast {
   pointer-events: auto; width: 100%; max-width: calc(var(--maxw) - 32px);
   background: #1f2a20; color: #fff; border-radius: var(--r-md);
@@ -513,3 +516,8 @@ button.listitem:active { background: var(--c-surface-2); }
 .cal .day[aria-pressed="true"] .dot-diary { background: #fff; }
 .cal .day[aria-pressed="true"] .dot-ship { background: #f0c48a; }
 .chip:disabled { color: var(--c-muted); background: var(--c-surface-2); border-color: var(--c-line); }
+.dialog .row { flex-wrap: wrap-reverse; }
+.dialog .row .btn { flex: 1 1 120px; white-space: normal; line-height: 1.3; padding: var(--sp-2) var(--sp-4); }
+.hero .split { flex-wrap: wrap; row-gap: var(--sp-2); }
+.hero .split button { white-space: nowrap; }
+.field > label { flex-wrap: wrap; }
