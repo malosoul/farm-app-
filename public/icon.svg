@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2f6b3a"/>
+  <!-- 畝（土） -->
+  <path d="M64 372c64-26 128-26 192 0s128 26 192 0v76H64z" fill="#7f5326"/>
+  <path d="M64 372c64-26 128-26 192 0s128 26 192 0" fill="none" stroke="#a9773f" stroke-width="14" stroke-linecap="round"/>
+  <!-- 芽 -->
+  <path d="M256 352V224" stroke="#f5f3ec" stroke-width="26" stroke-linecap="round"/>
+  <path d="M256 236c0-62-38-100-108-100 0 70 38 100 108 100z" fill="#f5f3ec"/>
+  <path d="M256 206c0-56 34-92 100-92 0 64-34 92-100 92z" fill="#cfe3c6"/>
+</svg>
