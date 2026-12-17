@@ -108,4 +108,5 @@ npm run dev
 ```
 
 - テスト：`npm test`（データ層）、`bash supabase/tests/run.sh`（データベースのアクセス権。PostgreSQL 16 が必要）
+- AI と人の共通の知識：`AGENTS.md`、決めたこと：`docs/DECISIONS.md`
 - 構成：`src/lib/`＝データ層（端末内保存・同期・計算）、`src/pages/`・`src/components/`＝画面、`supabase/`＝データベースと AI サーバー
